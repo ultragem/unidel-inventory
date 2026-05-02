@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">Stock Movement</h4>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">Record Movement</h6>
+    </div>
+    <div class="card-body p-4">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Select Item <span class="text-danger">*</span></label>
+                    <select name="item_id" class="form-select" required>
+                        <option value="">-- Choose Item --</option>
+                        {% for item in items %}
+                        <option value="{{ item.id }}">{{ item.name }} (Stock: {{ item.quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Movement Type <span class="text-danger">*</span></label>
+                    <select name="movement_type" class="form-select" required>
+                        <option value="received">Received</option>
+                        <option value="issued">Issued</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Quantity <span class="text-danger">*</span></label>
+                    <input type="number" name="quantity" class="form-control" min="1" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Notes</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Optional notes">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-2"></i>Record Movement
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">Movement History</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Handled By</th>
+                        <th>Notes</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movements %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ m.item.name }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if m.movement_type == 'received' else 'warning' }}">
+                                {{ m.movement_type }}
+                            </span>
+                        </td>
+                        <td>{{ m.quantity }}</td>
+                        <td>{{ m.handled_by }}</td>
+                        <td>{{ m.notes or '-' }}</td>
+                        <td>{{ m.date.strftime('%d %b %Y, %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No movements recorded yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

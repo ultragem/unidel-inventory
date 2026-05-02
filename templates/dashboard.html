@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">Dashboard</h4>
+    <small class="text-muted">Welcome back, {{ current_user.username }}</small>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total Items</p>
+                        <h3 class="fw-bold mb-0">{{ total_items }}</h3>
+                    </div>
+                    <div class="stat-icon bg-primary-light">
+                        <i class="fas fa-boxes text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Low Stock Alerts</p>
+                        <h3 class="fw-bold mb-0 text-danger">{{ low_stock }}</h3>
+                    </div>
+                    <div class="stat-icon bg-danger-light">
+                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total Issued</p>
+                        <h3 class="fw-bold mb-0 text-warning">{{ total_issued }}</h3>
+                    </div>
+                    <div class="stat-icon bg-warning-light">
+                        <i class="fas fa-arrow-up text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total Received</p>
+                        <h3 class="fw-bold mb-0 text-success">{{ total_received }}</h3>
+                    </div>
+                    <div class="stat-icon bg-success-light">
+                        <i class="fas fa-arrow-down text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">Recent Stock Movements</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Handled By</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in recent_movements %}
+                    <tr>
+                        <td>{{ m.item.name }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if m.movement_type == 'received' else 'warning' }}">
+                                {{ m.movement_type }}
+                            </span>
+                        </td>
+                        <td>{{ m.quantity }}</td>
+                        <td>{{ m.handled_by }}</td>
+                        <td>{{ m.date.strftime('%d %b %Y, %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No movements yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

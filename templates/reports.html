@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">Reports</h4>
+</div>
+
+<!-- Full Stock Report -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Full Stock Report</h6>
+        <span class="badge bg-primary">{{ all_items|length }} items</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category or 'N/A' }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.location or 'N/A' }}</td>
+                        <td>
+                            {% if item.quantity <= item.low_stock_threshold %}
+                                <span class="badge bg-danger">Low Stock</span>
+                            {% else %}
+                                <span class="badge bg-success">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Report -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Low Stock Items</h6>
+        <span class="badge bg-danger">{{ low_stock_items|length }} items</span>
+    </div>
+    <div class="card-body">
+        {% if low_stock_items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Current Quantity</th>
+                        <th>Threshold</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock_items %}
+                    <tr class="table-danger">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category or 'N/A' }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.low_stock_threshold }}</td>
+                        <td>{{ item.location or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">No low stock items at this time.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Issued Items Report -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Issued Items History</h6>
+        <span class="badge bg-warning text-dark">{{ issued_movements|length }} records</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Item</th>
+                        <th>Quantity Issued</th>
+                        <th>Handled By</th>
+                        <th>Notes</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in issued_movements %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ m.item.name }}</td>
+                        <td>{{ m.quantity }}</td>
+                        <td>{{ m.handled_by }}</td>
+                        <td>{{ m.notes or '-' }}</td>
+                        <td>{{ m.date.strftime('%d %b %Y, %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No issued records yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
